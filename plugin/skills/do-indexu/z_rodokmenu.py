@@ -30,7 +30,7 @@ for _s in (sys.stdout, sys.stderr):
 
 WEB = os.environ.get("MATRIKY_WEB", "https://pe-pan.github.io/matriky-index").rstrip("/")
 HLAVICKA = ["snimek", "datum", "typ", "obec", "osoby", "ostatni", "jistota", "cetl", "odkaz", "text"]
-LHUTA = {"N": 100, "O": 75, "Z": 75}   # jako tools/kontrola.py indexu (rok zápisu proti letošku)
+LHUTA = {"N": 100, "S": 100, "O": 75, "Z": 75, "P": 100, "J": 100}   # N, S, O, Z jako tools/kontrola.py indexu; P a J opatrně 100
 JISTOTA = ("vysoká", "střední", "nízká")
 ZNACKA_DATA = "COMMITDATE "   # řádek s datem v git log -p; žádný řádek diffu takhle nezačíná
 MODEL = re.compile(r"^[a-z][a-z0-9.-]+/(none|minimal|low|medium|high|xhigh|max|neuvedeno|\d+)$")
@@ -55,6 +55,8 @@ PORTALY = [
     ("zaopava", re.compile(rf"digi\.archives\.cz/da/(?:permalink\?xid=|permalink/|vysledekDetail/|entityDetail/)"
                            rf"({UUID}|{XID})", re.I),
      lambda i: None if ":" in i else i[:8].lower(), "https://digi.archives.cz/da/permalink?xid={}"),
+    ("soalitomerice", re.compile(rf"digi\.soalitomerice\.cz/digitalnibadatelna/(?:vysledekDetail/|permalink\?xid=)({XID}|{UUID})", re.I),
+     lambda i: None, "https://digi.soalitomerice.cz/digitalnibadatelna/vysledekDetail/{}"),
     ("ahmp", re.compile(r"(?:digi|katalog)\.ahmp\.cz/pragapublica/permalink\?xid=([0-9a-f]{32})", re.I),
      lambda i: i[:8].lower(), "https://katalog.ahmp.cz/pragapublica/permalink?xid={}"),
 ]
@@ -243,7 +245,7 @@ def cmd_navrh(a):
             continue
         typ = z.get("druh")
         if typ not in LHUTA:
-            vynechane[f"druh {typ or '?'} (index z rodokmenu bere N, O, Z)"] += 1
+            vynechane[f"druh {typ or '?'} (index z rodokmenu bere N, O, Z, S, P, J)"] += 1
             continue
         orig = (prepisy.get(klic) or {}).get("orig")
         if not orig:
